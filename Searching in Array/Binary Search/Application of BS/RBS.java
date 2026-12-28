@@ -1,4 +1,4 @@
-public class Solution {
+public class RBS {
     public int search(int[] arr, int k) {
         int n = arr.length;
         int low = 0, high = n - 1;

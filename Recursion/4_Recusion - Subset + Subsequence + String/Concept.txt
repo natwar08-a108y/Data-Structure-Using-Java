@@ -84,9 +84,6 @@ APPROACH 1 : answer passed in argument  (p = processed, up = unprocessed)
 
    Call:  skip("", "baccad");      Output:  bccd
 
-   (In the notes' drawing: the circled letter is the one being checked,
-    the part left of "/" is p, the part right of "/" is up.)
-
 APPROACH 2 : answer created INSIDE the function body (returns a String)
 
    Now there is no "p" argument. The function RETURNS the answer.
@@ -94,7 +91,6 @@ APPROACH 2 : answer created INSIDE the function body (returns a String)
    Idea: skip("baccad") = ( first char if kept ) + skip("accad")
                               ^ local answer of this call   ^ answer from the recursive call
 
-   Drawing from the notes:
 
       (baccad)  ans = "b" + [ result of skip("accad") ]
       (accad)   ans = ""  + [ result of skip("ccad")  ]     <- 'a' skipped, add nothing
@@ -214,18 +210,16 @@ QUESTION
    Test with "applepie": startsWith("apple") is true so the condition fails,
    the 'a' is kept and we move on char by char -> "applepie" stays untouched.
 
-   FULL FILE (Stream.java) - all four methods together:
-
-      package com.kunal.strings;
+ All four methods together:
 
       public class Stream {
           public static void main(String[] args) {
               System.out.println(skipAppNotApple("bacapplcdah"));
           }
-
+// Passed down as an argument (p) in each call:
           static void skip(String p, String up) {
               if (up.isEmpty()) {
-                  System.out.println(p);
+                  System.out.println(p); //Prints at base case
                   return;
               }
               char ch = up.charAt(0);
@@ -236,10 +230,10 @@ QUESTION
                   skip(p + ch, up.substring(1));
               }
           }
-
+// Built coming back up: 
           static String skip(String up) {
               if (up.isEmpty()) {
-                  return "";
+                  return ""; //Prints while coming back
               }
 
               char ch = up.charAt(0);
@@ -256,7 +250,7 @@ QUESTION
                   return "";
               }
               if (up.startsWith("apple")) {
-                  return skipApple(up.substring(5));
+                  return skipApple(up.substring(5)); // Move Upto 5 char
               } else {
                   return up.charAt(0) + skipApple(up.substring(1));
               }
@@ -267,7 +261,7 @@ QUESTION
                   return "";
               }
               if (up.startsWith("app") && !up.startsWith("apple")) {
-                  return skipAppNotApple(up.substring(3));
+                  return skipAppNotApple(up.substring(3)); //Move uto 3 chars
               } else {
                   return up.charAt(0) + skipAppNotApple(up.substring(1));
               }
@@ -276,7 +270,7 @@ QUESTION
 
    Output of main:   baclcdah
 
-   TIME COMPLEXITY (video's view): every character is checked ONCE -> about
+   TIME COMPLEXITY: every character is checked ONCE -> about
    N recursive calls  -> O(N).
    (Strict note: Java's substring() copies the string, so the real cost is a
     bit more, but for interviews "one check per character = O(N) calls" is
@@ -286,9 +280,6 @@ QUESTION
 
 PART 4 : TWO WAYS TO GET ANSWERS OUT (argument vs inside function)
 
-
-Recall from the video:
-
    Way 1 - Pass the answer in the ARGUMENT
            -> Good for PRINTING answers. Future calls get what the past built.
            -> Example:  skip(String p, String up)   -> void
@@ -297,7 +288,7 @@ Recall from the video:
            -> Good when the question says "RETURN ..."
            -> Example:  skip(String up)             -> String
 
-For ARRAYLIST return (very important point from your Recursion notes):
+For ARRAYLIST return (very important point):
 
    Goal: return an ArrayList but do NOT take it in the argument.
 
@@ -310,7 +301,7 @@ For ARRAYLIST return (very important point from your Recursion notes):
       3. The parent merges them using  list.addAll(childList)
       4. The parent returns the merged list upward.
 
-   Picture (collecting answers while returning):
+   collecting answers while returning:
 
          call A  local list = [ ]
             |  gets list from B  ->  addAll
@@ -341,7 +332,7 @@ WHAT IS A SUBSEQUENCE / SUBSET?
       Permutations -> ORDER matters ("ab" and "ba" are different)
       Subsets      -> pick or not pick, order of original is kept
 
-THE PATTERN  (marked "VVI" in the notes)
+THE PATTERN  (VVI)
    "This pattern of TAKING some elements and REMOVING (ignoring) some
     is known as the SUBSET PATTERN."
 
@@ -370,7 +361,7 @@ THE TREE for "abc"   (left of "/" = p , right of "/" = up)
 
    Why leaves? Because when up is empty, there are no more decisions left.
 
-CODE (print version)
+CODE:
 
    static void subseq(String p, String up) {
        if (up.isEmpty()) {
@@ -380,7 +371,7 @@ CODE (print version)
        char ch = up.charAt(0);
 
        subseq(p + ch, up.substring(1));    // Choice 1: TAKE the character
-       subseq(p,      up.substring(1));    // Choice 2: IGNORE the character
+       subseq(p, up.substring(1));    // Choice 2: IGNORE the character
    }
 
    subseq("", "abc");
@@ -434,14 +425,13 @@ CODE (return ArrayList version)   Q5 : "Return an ArrayList of Strings"
 
    Why does this work even though each call has its own list?
       Because we RETURN the list and the parent ADDS it into its own.
-      (Doubt from video: reference variables point to ONE list object in heap.
+      (Doubt: reference variables point to ONE list object in heap.
        Here every leaf creates a separate list, and addAll() copies the items
        into the parent's list.)
 
    Alternative: pass the list in the argument (only ONE list for all calls):
         void subseq(String p, String up, ArrayList<String> ans)
       -> then at the leaf do ans.add(p). Also correct, different style.
-
 
 
 PART 6 : Q6 - PRINT THE ASCII VALUE OF A CHARACTER
@@ -464,10 +454,6 @@ THINGS TO REMEMBER IN JAVA
    3)  To see the ASCII number of a char:
           int x = ch + 0;        // 97
           or  (int) ch;          // 97
-
-   Ascii.java
-   ----------
-      package com.kunal.strings;
 
       public class Ascii {
           public static void main(String[] args) {
@@ -544,10 +530,6 @@ QUESTION
    Rule to remember:  NUMBER OF CHOICES per element = number of recursive calls
    in the function.  2 choices -> 2 calls.  3 choices -> 3 calls.
 
-   FULL FILE (SubSeq.java):
-
-      package com.kunal.strings;
-
       import java.util.ArrayList;
 
       public class SubSeq {
@@ -555,7 +537,7 @@ QUESTION
       //        subseqAscii("", "abc");
               System.out.println(subseqAsciiRet("", "abc"));
           }
-
+//Take String Modifies it return void
           static void subseq(String p, String up) {
               if (up.isEmpty()) {
                   System.out.println(p);
@@ -565,7 +547,7 @@ QUESTION
               subseq(p + ch, up.substring(1));
               subseq(p, up.substring(1));
           }
-
+//Return Arraylist: all posibilities
           static ArrayList<String> subseqRet(String p, String up) {
               if (up.isEmpty()) {
                   ArrayList<String> list = new ArrayList<>();
@@ -579,7 +561,7 @@ QUESTION
               left.addAll(right);
               return left;
           }
-
+// Same For Ascii:
           static void subseqAscii(String p, String up) {
               if (up.isEmpty()) {
                   System.out.println(p);
@@ -590,7 +572,7 @@ QUESTION
               subseqAscii(p, up.substring(1));
               subseqAscii(p + (ch+0), up.substring(1));
           }
-
+//Return Arraylist:
           static ArrayList<String> subseqAsciiRet(String p, String up) {
               if (up.isEmpty()) {
                   ArrayList<String> list = new ArrayList<>();
@@ -696,7 +678,7 @@ PROBLEM
    Wanted:
         [], [1], [2], [1,2], [2,2], [1,2,2]       (6 subsets)
 
-TWO KEY POINTS (from the notes, in blue)
+TWO KEY POINTS:
 
    POINT 1:  When you find a duplicate element, ONLY ADD IT TO THE SUBSETS
              THAT WERE NEWLY CREATED IN THE PREVIOUS STEP.
@@ -704,7 +686,7 @@ TWO KEY POINTS (from the notes, in blue)
    POINT 2:  Because of point 1, duplicates have to be TOGETHER.
              => SORT THE ARRAY first.
 
-WHY DOES POINT 1 WORK?  (picture)
+WHY DOES POINT 1 WORK?  
 
    arr = [1, 2, 2]
 
@@ -732,7 +714,7 @@ HOW TO FIND THAT RANGE: use two variables  start  and  end
    start = 0 normally
            BUT if arr[i] == arr[i-1] (same as previous)
               start = end + 1   (the old 'end' + 1 = where the previous step's
-                                 new subsets began... see trace below)
+                                 new subsets began...)
 
 CODE
 
@@ -798,9 +780,7 @@ FULL TRACE for [1, 2, 2]
    Notice: at i=2 we skipped j = 0 and j = 1 (the subsets that existed
    BEFORE the first 2). Only the subsets created by the first 2 got extended.
 
-   FULL FILE (SubSet.java):
-
-      package com.kunal.strings;
+   Code:
 
       import java.util.ArrayList;
       import java.util.Arrays;
@@ -853,7 +833,7 @@ FULL TRACE for [1, 2, 2]
           }
       }
 
-   WHEN TO APPLY THE SUBSET PATTERN?  (from the video)
+   WHEN TO APPLY THE SUBSET PATTERN? 
       Whenever the question says "take some elements and remove/ignore some",
       or asks for all combinations of picking elements (subsets, subsequences,
       power set). Each element = take or not take.
@@ -896,9 +876,6 @@ which is smaller than N * 2^N).
 
 PART 11 : BONUS - SAME PROCESSED/UNPROCESSED PATTERN IN OTHER PROBLEMS
 
-(These files were also given. They show how the same thinking solves more
- problems. Each has 3 versions: PRINT, RETURN LIST, COUNT.)
-
 11A. DICE THROW  (Dice.java)
 QUESTION
    Throw a dice (faces 1 to 6) any number of times. Print all ways to get a
@@ -920,9 +897,7 @@ IDEA
    NOTE: here we use a FOR LOOP of recursive calls instead of 2 or 3 fixed calls
    because the number of choices is 6.
 
-CODE
-
-   package com.kunal.strings;
+CODE:
 
    import java.util.ArrayList;
 
@@ -1026,9 +1001,7 @@ IDEA
         i=1 : f="a", s="b"   -> "a" + c + "b"  = "acb"
         i=2 : f="ab",s=""    -> "ab" + c + ""  = "abc"
 
-CODE
-
-   package com.kunal.strings;
+CODE:
 
    import java.util.ArrayList;
 
@@ -1109,7 +1082,7 @@ CODE
 
    Each digit maps to 3 letters. Given digits, print all letter combinations.
 
-   In THIS video's simplified keypad:
+    simplified keypad:
         digit 1 -> a b c
         digit 2 -> d e f
         digit 3 -> g h i
@@ -1127,9 +1100,7 @@ FORMULA behind the loop
 
    Turning a digit character into an int:   up.charAt(0) - '0'
 
-CODE
-
-   package com.kunal.strings;
+CODE:
 
    import java.util.ArrayList;
 

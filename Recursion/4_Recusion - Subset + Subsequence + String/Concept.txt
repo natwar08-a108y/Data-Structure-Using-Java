@@ -30,7 +30,7 @@ GOLDEN RULES
    Rule 3: To understand any recursion, DRAW THE TREE and trace what each call
            receives (arguments) and what it returns/prints.
 
-Important reminder (from the video)
+Important reminder 
    Strings in Java are IMMUTABLE. substring() does NOT change the original,
    it CREATES A NEW string. Every call gets its own copy, so calls do not
    disturb each other.

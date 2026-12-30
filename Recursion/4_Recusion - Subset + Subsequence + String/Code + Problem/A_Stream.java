@@ -1,6 +1,19 @@
 public class A_Stream {
     public static void main(String[] args) {
-        System.out.println(skipAppNotApple("bacapplcdah"));
+        //String p = "";
+       String up = "bacapplcdah";
+       String op = "bacappledah";
+       //skip(p,up);
+       //String h = skip(up);
+       //System.out.println(h);
+       //String h = skipApple(up);
+       //String g = skipApple(op);
+       //System.out.println(h);
+       //System.out.println(g);
+       String i = skipAppNotApple(up);
+       String j = skipAppNotApple(op);
+       System.out.println(i);
+       System.out.println(j);
     }
 
     static void skip(String p, String up) {

@@ -2,7 +2,9 @@ import java.util.ArrayList;
 
 public class C_SubSeq {
     public static void main(String[] args) {
-//        subseqAscii("", "abc");
+subseq("", "abc");
+        System.out.println(subseqRet("", "abc"));//Return ArrayList
+        subseqAscii("", "abc"); // For Ascii Combo also.
         System.out.println(subseqAsciiRet("", "abc"));
     }
 
@@ -57,3 +59,43 @@ public class C_SubSeq {
         return first;
     }
 }
+/*
+OUTPUT:
+abc
+ab
+ac
+a
+bc
+b
+c
+
+[abc, ab, ac, a, bc, b, c, ]
+abc
+ab
+ab99
+ac
+a
+a99
+a98c
+a98
+a9899
+bc
+b
+b99
+c
+
+99
+98c
+98
+9899
+97bc
+97b
+97b99
+97c
+97
+9799
+9798c
+9798
+979899
+[abc, ab, ab99, ac, a, a99, a98c, a98, a9899, bc, b, b99, c, , 99, 98c, 98, 9899, 97bc, 97b, 97b99, 97c, 97, 9799, 9798c, 9798, 979899]
+*/

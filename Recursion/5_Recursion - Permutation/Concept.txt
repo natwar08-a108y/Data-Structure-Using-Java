@@ -12,7 +12,7 @@ Total number of permutations of N distinct characters:
 
    N = 1  ->   1
    N = 2  ->   2
-   N = 3  ->   6        (the "3! = 6" circled in the notes)
+   N = 3  ->   6        
    N = 4  ->  24
    N = 5  -> 120
 
@@ -58,7 +58,7 @@ PART 3 : WHY A LOOP?  HOW MANY RECURSIVE CALLS?
 In subsets we had a FIXED number of calls (take / ignore = 2).
 Here the number of calls CHANGES at every level.
 
-   KEY FORMULA (written in the notes):
+   KEY FORMULA:
 
         number of calls  =  size of p + 1
 
@@ -84,7 +84,7 @@ Here the number of calls CHANGES at every level.
    Note carefully:  i <= p.length()   (LESS THAN OR EQUAL, not just <)
    The last position (i = p.length()) means "put ch at the very END".
 
-   In the transcript: "this function makes variable number of recursion calls,
+   "This function makes variable number of recursion calls,
    it depends on the size of the processed string. In every call you make
    another call with the first character of unprocessed inserted at a
    different place in processed."
@@ -99,7 +99,7 @@ To insert ch at position i, cut p into TWO pieces around that position:
 
    New processed string = f + ch + s
 
-   From the handwritten notes: for p = "ba" (length 2) and i from 0 to 2:
+   For p = "ba" (length 2) and i from 0 to 2:
 
         i = 0 :  f = ""   (0,0)     s = "ba" (0,2)    ->  ""  + ch + "ba"  = ch b a
         i = 1 :  f = "b"  (0,1)     s = "a"  (1,2)    ->  "b" + ch + "a"   = b ch a
@@ -122,11 +122,11 @@ To insert ch at position i, cut p into TWO pieces around that position:
 
 PART 5 : THE FULL RECURSION TREE FOR "abc"
 
-(Left of "/" = p , right of "/" = up.  Circled letter = ch being inserted.)
+(Left of "/" = p , right of "/" = up. ch being inserted.)
 
                          ""  /  abc
                               |   ch = 'a'
-                              |   p.length()=0 -> 1 call (i = 0)
+                              |   p.length()=0 ->  call (i = 0)
                               v
                           a  /  bc
                   ______/       \______        ch = 'b'
@@ -190,11 +190,12 @@ PART 6 : CODE 1 - PRINT ALL PERMUTATIONS
    (The order looks "reverse-ish" because the first call to run is i = 0, i.e.
     put the new char at the FRONT. It is still all 6 permutations.)
 
-   NOTE (from transcript): a function whose number of recursive calls depends
+   NOTE: a function whose number of recursive calls depends
    on the length of p  -> we say "variable number of function calls".
 
 
-PART 7 : DRY RUN  (step by step, permutations("", "abc"))
+PART 7 : DRY RUN  
+           -> Call 1:  permutations("", "abc")
 
 Call 1:  p = ""     up = "abc"    ch = 'a'
          loop i = 0 to 0 (p.length() = 0)
@@ -260,8 +261,8 @@ Key idea (already learned in Subsets notes):
 
    Output:   [cba, bca, bac, cab, acb, abc]
 
-WHY IS "ans" CREATED INSIDE THE FUNCTION?  (explained in the video)
-   Every call has its own ans (the comment says "local to this call").
+WHY IS "ans" CREATED INSIDE THE FUNCTION?
+   Every call has its own ans ("local to this call").
    They do not share. The parent just gathers (addAll) what the children
    returned. So the answers travel UP the tree as the calls finish.
 
@@ -282,7 +283,7 @@ WHY IS "ans" CREATED INSIDE THE FUNCTION?  (explained in the video)
         Print version : prints at the BASE CASE (answers appear immediately).
         List version  : answers are collected and RETURNED up the tree.
 
-   Tip from video: if you ever need to see the final answer, check what is
+   Tip: if you ever need to see the final answer, check what is
    returned at the TOP (the first call); each level just adds what children give.
 
 
@@ -387,9 +388,6 @@ public class Permutations {
 }
 
 Output of main as written above:   24
-(Uncomment the first two commented blocks in main to see the print and list
- versions for "abc".)
-
 
 PART 11 : COMPLEXITY ANALYSIS
 
@@ -427,7 +425,7 @@ Comparison with earlier topics
 
 PART 12 : COMMON DOUBTS, MISTAKES AND CHEAT SHEET
 
-DOUBTS (beginner questions answered)
+DOUBTS:
 
 Q1. Why is the loop  i <= p.length()  and not  i < p.length()?
     A string of length L has L + 1 places to insert (the extra one is the end).

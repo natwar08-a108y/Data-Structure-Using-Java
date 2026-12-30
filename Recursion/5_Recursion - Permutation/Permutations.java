@@ -57,3 +57,14 @@ public class Permutations {
     }
 
 }
+/*
+OUTPUT:
+cba
+bca
+bac
+cab
+acb
+abc
+[cba, bca, bac, cab, acb, abc]
+24
+*/

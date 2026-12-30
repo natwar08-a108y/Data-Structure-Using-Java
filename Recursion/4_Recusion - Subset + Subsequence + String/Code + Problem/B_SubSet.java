@@ -5,8 +5,13 @@ import java.util.List;
 public class B_SubSet {
     public static void main(String[] args) {
         int[] arr = {1, 2, 2};
-        List<List<Integer>> ans = subsetDuplicate(arr);
+        List<List<Integer>> ans = subset(arr);
         for (List<Integer> list : ans) {
+            System.out.println(list);
+        }
+        System.out.println();  
+        List<List<Integer>> ans1 = subsetDuplicate(arr);
+        for (List<Integer> list : ans1) {
             System.out.println(list);
         }
     }
@@ -48,3 +53,21 @@ public class B_SubSet {
         return outer;
     }
 }
+/*
+OUTPUT:
+[]
+[1]
+[2]
+[1, 2]
+[2]
+[1, 2]
+[2, 2]
+[1, 2, 2]
+
+[]
+[1]
+[2]
+[1, 2]
+[2, 2]
+[1, 2, 2]
+*/

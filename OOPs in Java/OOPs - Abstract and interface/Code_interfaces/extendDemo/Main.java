@@ -1,4 +1,4 @@
-public class Main implements B{
+public class Main implements Q{
     @Override
     public void fun() {
 

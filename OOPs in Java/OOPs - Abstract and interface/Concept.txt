@@ -1,0 +1,1528 @@
+-><-  Abstract Classes, Interfaces: 
+
+1. Why abstraction is needed
+2. Abstract methods and abstract classes
+3. Abstract class code: Parent, Son, Daughter, Parent2, Main
+4. Interfaces and their rules
+5. Car / Engine / Brake / Media example
+6. Extended interfaces
+7. Default and static interface methods
+8. Nested interfaces
+9. Abstraction vs Encapsulation
+10. Must-Know Traps & Interview/Exam Points
+
+1. WHY ABSTRACTION IS NEEDED
+
+Before abstraction, recall the problem with multiple inheritance.
+
+Imagine:
+
+    class A { void fun() { ... } }
+    class B { void fun() { ... } }
+    class C extends A, B { ... }
+
+If Java allowed C to inherit both A and B, then a call such as:
+
+    C obj = new C();
+    obj.fun();
+
+could be ambiguous. Both parent classes provide a method with the same
+signature, but their method bodies may be different. The compiler/runtime
+would need a clear rule for which implementation to use. This is the
+multiple-inheritance ambiguity discussed in the lecture.
+
+Java does not allow a class to extend multiple classes. A class can extend
+only one class. Interfaces provide a way for one class to promise multiple
+sets of behaviours without inheriting multiple class implementations.
+
+THE BASIC IDEA OF ABSTRACTION
+
+Sometimes a parent type should tell child classes WHAT they must do, but
+should not decide HOW each child must do it.
+
+Lecture example: career()
+
+A general parent type can declare:
+
+    abstract void career(String name);
+
+The parent declares the method's name, return type and parameters, but
+does not provide the method body. Each child supplies its own meaning:
+
+    Son      -> career could mean "I am going to be a doctor"
+    Daughter -> career could mean "I am going to be a coder"
+
+The parent provides a common contract. The child classes fill in the
+implementation.
+
+This is useful when:
+- Several related classes share a common idea or structure.
+- A particular operation must exist in every child class.
+- The correct implementation is different for each child.
+- We want the compiler to enforce that each concrete child provides the
+  required methods.
+
+Abstraction is not simply "hiding code". It is exposing the essential
+operation or contract while leaving implementation details to the
+appropriate class.
+
+2. ABSTRACT METHODS
+
+An abstract method is a method declared without a method body. It tells
+the child class that the method must be implemented.
+
+GENERAL FORM
+
+    abstract returnType methodName(parameters);
+
+Example:
+
+    abstract void career(String name);
+
+Notice:
+- The keyword abstract is used.
+- The method has a return type, name and parameter list.
+- There are no curly braces and no method body.
+- The declaration ends with a semicolon.
+- An abstract method cannot be private, static or final because it must
+  be overridden by a subclass. A private method is not inherited for
+  overriding; a static method is hidden rather than overridden; a final
+  method cannot be overridden.
+
+The abstract method is a responsibility of the child class. If a child
+class wants to be a normal, concrete class, it must implement every
+inherited abstract method.
+
+WHAT HAPPENS IF A CHILD DOES NOT IMPLEMENT IT?
+
+Suppose Parent declares career() and partner() as abstract.
+
+    class Son extends Parent {
+    }
+
+The compiler reports that Son must either:
+1. Be declared abstract, or
+2. Implement the inherited abstract methods.
+
+An abstract child is allowed to leave some methods unimplemented. A
+concrete descendant must eventually implement all remaining abstract
+methods.
+
+OVERRIDING IS THE MECHANISM
+
+The child provides a method with the same signature:
+
+    @Override
+    void career() {
+        System.out.println("I am going to be a doctor");
+    }
+
+This is method overriding, the same runtime-polymorphism concept covered
+in the earlier inheritance lecture. The abstract parent declaration
+creates the requirement; the child override supplies the actual body.
+
+The @Override annotation asks the compiler to verify that this method
+really overrides an inherited method. It catches spelling or signature
+mistakes.
+
+3. ABSTRACT CLASSES
+
+An abstract class is a class declared with the abstract keyword. It can
+contain abstract methods as well as normal implemented methods, fields,
+constructors and static methods.
+
+GENERAL FORM
+
+    abstract class Parent {
+        abstract void career();
+    }
+
+IMPORTANT RULE
+
+If a class declares one or more abstract methods, that class must itself
+be declared abstract.
+
+A class can also be declared abstract even if it has no abstract methods.
+This can be useful when we want to prevent direct instantiation and use
+the class only as a common base type.
+
+3.1 AN ABSTRACT CLASS CANNOT BE INSTANTIATED
+
+This is not allowed:
+
+    Parent p = new Parent(45);
+
+The class is abstract, so Java does not allow direct creation of its
+object. One reason is that an abstract method has no body at the parent
+level. There would be no concrete implementation to execute if an
+incomplete parent object were created.
+
+But an abstract class CAN be used as a reference type:
+
+    Parent p = new Son(30);
+
+Here:
+- The reference type is Parent.
+- The actual object created is Son.
+- The object is legal because Son is concrete and implements the
+  abstract methods.
+- Calling an overridden instance method uses the actual object's
+  implementation at runtime.
+
+This is runtime polymorphism / dynamic method dispatch.
+
+3.2 ABSTRACT CLASSES CAN HAVE CONSTRUCTORS
+
+An abstract class cannot be instantiated directly, but its constructor
+is still useful.
+
+Why?
+When a child object is created, the parent part of that object must also
+be initialized. The child constructor calls the parent constructor using
+super(...).
+
+Example:
+
+    abstract class Parent {
+        int age;
+
+        Parent(int age) {
+            this.age = age;
+        }
+    }
+
+    class Son extends Parent {
+        Son(int age) {
+            super(age);
+        }
+    }
+
+    Son s = new Son(30);
+
+Execution idea:
+1. new Son(30) starts object construction.
+2. Son's constructor calls super(30).
+3. Parent's constructor initializes the inherited age field.
+4. Son's constructor completes.
+
+So "abstract class cannot have an object" does NOT mean "abstract class
+cannot have a constructor".
+
+An abstract constructor is not allowed. Constructors are not inherited
+or overridden, and they must initialize the parent portion of an object.
+
+3.3 ABSTRACT CLASSES CAN HAVE INSTANCE VARIABLES
+
+Unlike interface fields, fields in an abstract class do not automatically
+become static and final.
+
+Example:
+
+    abstract class Parent {
+        int age;
+        final int VALUE = 32456789;
+    }
+
+- age is an instance variable. Each object can have its own value.
+- VALUE is final, so it can be assigned only once.
+- A final instance field may be initialized at declaration or in a
+  constructor. It must be definitely assigned before construction ends.
+
+3.4 ABSTRACT CLASSES CAN HAVE NORMAL METHODS
+
+An abstract class is not required to contain only abstract methods.
+
+    abstract class Parent {
+        void normal() {
+            System.out.println("this is a normal method");
+        }
+
+        abstract void career();
+    }
+
+The normal() method already has a body. A child can use it directly or
+override it.
+
+If a child overrides it and wants to reuse the parent's implementation,
+it can call:
+
+    super.normal();
+
+This is exactly the normal method overriding behaviour from inheritance.
+
+3.5 ABSTRACT CLASSES CAN HAVE STATIC METHODS
+
+A static method belongs to the class, not to an individual object.
+Therefore, an abstract class can contain a normal static method:
+
+    abstract class Parent {
+        static void hello() {
+            System.out.println("hey");
+        }
+    }
+
+Call it using the class name:
+
+    Parent.hello();
+
+But an abstract static method is not allowed. Abstract methods require
+overriding, whereas static methods are hidden, not overridden. Therefore
+the combination abstract static is invalid.
+
+3.6 ABSTRACT CLASS RULES - QUICK REFERENCE
+
+- Use the abstract keyword before the class declaration.
+- An abstract method has no body and ends with a semicolon.
+- A class containing an abstract method must be abstract.
+- An abstract class cannot be instantiated directly.
+- An abstract class can have constructors.
+- An abstract constructor is not allowed.
+- An abstract class can have instance variables, final variables,
+  static variables, normal methods and static methods.
+- An abstract static method is not allowed.
+- A concrete child must implement all inherited abstract methods.
+- An abstract child may leave some abstract methods unimplemented.
+- A child uses extends to inherit an abstract class.
+- Abstract methods are implemented through overriding.
+
+
+4. ABSTRACT CLASS CODE - PARENT, SON AND DAUGHTER
+
+4.1 Parent.java
+
+    public abstract class Parent {
+        int age;
+        final int VALUE;
+
+        public Parent(int age) {
+            this.age = age;
+            VALUE = 32456789;
+        }
+
+        static void hello() {
+            System.out.println("hey");
+        }
+
+        void normal() {
+            System.out.println("this is a normal method");
+        }
+
+        abstract void career();
+        abstract void partner();
+    }
+
+ROLE OF Parent
+
+Parent is the common abstract base class. It defines shared state and
+behaviour, and it forces every concrete child to define career() and
+partner().
+
+Line-by-line concept:
+
+- public abstract class Parent:
+  Parent is visible publicly and cannot be instantiated directly.
+- int age:
+  An instance field. It belongs to each Parent-derived object.
+- final int VALUE:
+  A final instance field. It is not static. Each constructed object gets
+  the value assigned by the Parent constructor.
+- Parent(int age):
+  The constructor initializes the inherited age field and VALUE.
+- this.age = age:
+  this.age means the current object's field; age on the right is the
+  constructor parameter.
+- VALUE = 32456789:
+  Assigns the blank final field once during construction.
+- static hello():
+  A class-level method. It can be called as Parent.hello().
+- normal():
+  A concrete instance method shared by children unless overridden.
+- career() and partner():
+  Abstract methods. The concrete child classes must implement both.
+
+ACCESSIBILITY DETAIL
+
+career() and partner() have no explicit access modifier, so they have
+package-private access. Their concrete overrides may be package-private
+or more accessible, such as public, but cannot be more restrictive.
+
+4.2 Parent2.java
+
+Parent2 repeats the same structure as Parent:
+- abstract class
+- age and final VALUE fields
+- constructor assigning both fields
+- static hello()
+- normal()
+- abstract career() and partner()
+
+It is a separate abstract class, not a parent of Parent in the supplied
+code. It demonstrates that another abstract class can have the same
+members. Unless a class explicitly extends Parent2, its members are not
+inherited merely because the code looks similar.
+
+4.3 Son.java
+
+    public class Son extends Parent {
+        public Son(int age) {
+            super(age);
+        }
+
+        @Override
+        void normal() {
+            super.normal();
+        }
+
+        @Override
+        void career() {
+            System.out.println("I am going to be a doctor");
+        }
+
+        @Override
+        void partner() {
+            System.out.println("I love Pepper Potts");
+        }
+    }
+
+ROLE OF Son
+
+Son is a concrete child class of Parent. It uses extends because Parent
+is a class.
+
+- Son(int age) calls super(age), which initializes the Parent portion.
+- normal() overrides the inherited normal() method.
+- super.normal() invokes the Parent implementation rather than calling
+  the overriding method again.
+- career() implements the first abstract requirement.
+- partner() implements the second abstract requirement.
+
+Because Son implements both abstract methods, Son does not need to be
+declared abstract and can be instantiated.
+
+4.4 Daughter.java
+
+    public class Daughter extends Parent {
+        public Daughter(int age) {
+            super(age);
+        }
+
+        @Override
+        void career() {
+            System.out.println("I am going to be a coder");
+        }
+
+        @Override
+        void partner() {
+            System.out.println("I love Iron Man");
+        }
+    }
+
+ROLE OF Daughter
+
+Daughter is another concrete child of Parent. It supplies its own
+career() and partner() implementations.
+
+It does not override normal(), so it inherits and can call Parent's
+normal() implementation directly.
+
+Son and Daughter inherit the same abstract contract but give different
+meanings to the methods. This is the main reason for using abstract
+methods here.
+
+4.5 Main.java
+
+    public class Main {
+        public static void main(String[] args) {
+            Son son = new Son(30);
+            son.career();
+            son.normal();
+
+            Parent daughter = new Daughter(28);
+            daughter.career();
+
+            Parent.hello();
+        }
+    }
+
+UNDERSTANDING THE EXECUTION
+
+1. new Son(30) creates a Son object and calls Parent's constructor through
+   super(30).
+2. son.career() executes Son.career(), printing the doctor message.
+3. son.normal() executes Son.normal(). That method calls super.normal(),
+   so the Parent implementation prints its message.
+4. new Daughter(28) creates a Daughter object. The reference is declared
+   as Parent, but the actual object is Daughter.
+5. daughter.career() executes Daughter.career() at runtime.
+6. Parent.hello() calls the static method using the class name.
+
+IMPORTANT REFERENCE-TYPE RULE
+
+    Parent daughter = new Daughter(28);
+
+The reference type controls which members are available at compile time.
+The actual object type controls which overridden instance method body
+runs at runtime.
+
+The Parent reference can call methods declared in Parent, such as
+career(), partner() and normal(). The runtime chooses Daughter's
+overridden implementation of career().
+
+The static method hello() is called through Parent. Static methods are
+not dynamically dispatched like overridden instance methods.
+
+The commented line in Main:
+
+    Parent mom = new Parent(45);
+
+is invalid because Parent is abstract. You cannot directly instantiate it.
+
+5. INTERFACES
+
+An interface defines a contract: it specifies behaviours that an
+implementing class must provide.
+
+The lecture introduces interfaces as a way to combine multiple
+capabilities without allowing a class to extend multiple classes.
+
+GENERAL FORM
+
+    interface Engine {
+        void start();
+        void stop();
+    }
+
+A class implements an interface:
+
+    class Car implements Engine {
+        public void start() { }
+        public void stop() { }
+    }
+
+WHAT DOES AN INTERFACE DECLARE?
+
+Traditionally, an interface mainly declares abstract methods. These
+methods specify WHAT an implementing class must do, not HOW it does it.
+
+For example, Engine can declare start(), stop() and acc(). A petrol
+engine, electric engine and powerful engine can implement these methods
+in different ways.
+
+5.1 DEFAULT METHOD MODIFIERS
+
+In an interface, a method declared without a body is implicitly:
+- public
+- abstract
+
+Therefore:
+
+    interface Brake {
+        void brake();
+    }
+
+is equivalent in meaning to:
+
+    public interface Brake {
+        public abstract void brake();
+    }
+
+A class implementing the interface must provide a public implementation.
+It cannot reduce the method's visibility to package-private or private.
+
+5.2 INTERFACE VARIABLES
+
+Every field declared in an interface is implicitly:
+- public
+- static
+- final
+
+Example:
+
+    interface Engine {
+        int PRICE = 78000;
+    }
+
+This is equivalent to:
+
+    public static final int PRICE = 78000;
+
+Consequences:
+- It is shared at interface level, not stored separately in each
+  implementing object.
+- It must be initialized.
+- It cannot be reassigned.
+- It is normally accessed using Engine.PRICE.
+
+An interface does not have constructors to initialize per-object state.
+This is why interface fields are constants rather than ordinary
+instance variables.
+
+5.3 NO OBJECT OF AN INTERFACE
+
+You cannot write:
+
+    Engine e = new Engine();
+
+An interface does not provide a directly instantiable implementation.
+But an interface reference can point to an object of a class that
+implements it:
+
+    Engine e = new PowerEngine();
+
+The actual object is PowerEngine, so its implementation of start(),
+stop() or acc() executes.
+
+5.4 A CLASS CAN IMPLEMENT MULTIPLE INTERFACES
+
+This is the major advantage demonstrated in the lecture.
+
+    class Car implements Engine, Brake, Media {
+        public void start() { }
+        public void stop() { }
+        public void acc() { }
+        public void brake() { }
+    }
+
+The class must implement every abstract method inherited from all
+listed interfaces, unless the class itself is declared abstract.
+
+A class can extend only one class, but it can implement multiple
+interfaces.
+
+5.5 INTERFACE VS ABSTRACT CLASS - INITIAL IDEA
+
+Abstract class:
+- Can hold per-object state through instance variables.
+- Can have constructors.
+- Can have abstract and implemented instance methods.
+- A class extends only one superclass.
+
+Interface:
+- Describes a capability/contract.
+- Fields are public static final constants.
+- Has no constructors and cannot be instantiated.
+- A class can implement multiple interfaces.
+- Interface methods can include abstract, default and static methods
+  in modern Java.
+
+5.6 AN ABSTRACT CLASS CAN IMPLEMENT AN INTERFACE
+
+An abstract class may implement an interface and provide some or all
+of its methods. If it leaves any required method unimplemented, it must
+remain abstract.
+
+An interface does not extend or implement an abstract class. Interface
+inheritance is between interfaces using extends.
+
+6. CAR / ENGINE EXAMPLE
+
+This is the main real-world example in the lecture and the handwritten
+notes.
+
+Imagine a car has separate capabilities:
+- Engine: start, stop and accelerate.
+- Brake: brake.
+- Media: start and stop media playback.
+
+Different cars or components can implement the same capability in
+different ways. An engine interface provides one common contract while
+different engine classes provide their own implementations.
+
+6.1 Engine.java
+
+    public interface Engine {
+        int PRICE = 78000;
+
+        void start();
+        void stop();
+        void acc();
+    }
+
+ROLE
+
+Engine describes the behaviour required from an engine implementation.
+
+RULES APPLIED:
+- PRICE is implicitly public static final.
+- start(), stop() and acc() are implicitly public abstract.
+- The interface does not specify the engine's internal working.
+
+6.2 Brake.java
+
+    public interface Brake {
+        void brake();
+    }
+
+ROLE
+
+Brake represents the braking capability. Any implementing class must
+provide a public brake() method.
+
+The commented start() declaration in the supplied file is inactive and
+has no effect on compilation.
+
+6.3 Media.java
+
+    public interface Media {
+        void start();
+        void stop();
+    }
+
+ROLE
+
+Media represents media-player behaviour. It also declares start() and
+stop(), but these methods belong to the media capability.
+
+Notice that Engine and Media both declare methods named start() and
+stop(). A method name alone does not identify the purpose of a call;
+the reference/field through which the method is called matters.
+
+6.4 Car.java
+
+    public class Car implements Engine, Brake, Media {
+        int a = 30;
+
+        public void brake() {
+            System.out.println("I brake like a normal Car");
+        }
+
+        public void start() {
+            System.out.println("I start engine like a normal Car");
+        }
+
+        public void stop() {
+            System.out.println("I stop engine like a normal Car");
+        }
+
+        public void acc() {
+            System.out.println("I accelerate like a normal Car");
+        }
+    }
+
+ROLE
+
+Car implements three interfaces at once:
+- Engine
+- Brake
+- Media
+
+Therefore, it must implement all abstract methods required by all
+three interfaces.
+
+WHY IS THERE ONLY ONE start() AND stop() METHOD?
+
+Engine and Media both declare start() and stop() with the same
+signatures. A single public implementation in Car satisfies both
+contracts. Java does not require two identical methods just because
+two interfaces declare the same abstract signature.
+
+The methods in an interface are public, so Car's implementations must
+also be public. Reducing their access would cause a compile-time error.
+
+THE FIELD a
+
+Car declares int a = 30. It is an instance field of Car. If an object is
+stored in an Engine reference, the Engine reference cannot access a
+because a is not declared in Engine.
+
+For example:
+
+    Engine engine = new Car();
+    engine.start();
+
+This is valid, but engine.a is not valid at compile time.
+
+The reference type determines accessible members. The runtime object
+determines which overridden implementation executes.
+
+6.5 CDPlayer.java
+
+    public class CDPlayer implements Media {
+        public void start() {
+            System.out.println("Music start");
+        }
+
+        public void stop() {
+            System.out.println("Music stop");
+        }
+    }
+
+ROLE
+
+CDPlayer is a separate implementation of Media. It does not implement
+Engine or Brake because its job is media playback.
+
+This separation matters: calling Media.start() on a CDPlayer object
+starts music; calling Engine.start() on an engine implementation starts
+the engine.
+
+6.6 PowerEngine.java
+
+    public class PowerEngine implements Engine {
+        public void start() {
+            System.out.println("Power engine start");
+        }
+
+        public void stop() {
+            System.out.println("Power engine stop");
+        }
+
+        public void acc() {
+            System.out.println("Power engine accelerate");
+        }
+    }
+
+ROLE
+
+PowerEngine is one concrete Engine implementation. It provides all
+three required methods.
+
+6.7 ElecticEngine.java
+
+The supplied filename/class spelling is ElecticEngine (not
+ElectricEngine). Preserve that spelling when referring to the supplied
+code unless you rename both the class and file consistently.
+
+    public class ElecticEngine implements Engine {
+        public void start() {
+            System.out.println("Electric engine start");
+        }
+
+        public void stop() {
+            System.out.println("Electric engine stop");
+        }
+
+        public void acc() {
+            System.out.println("Electric engine accelerate");
+        }
+    }
+
+ROLE
+
+ElecticEngine is another concrete implementation of Engine. It follows
+the same contract as PowerEngine, but its method bodies behave
+differently.
+
+Because both implement Engine, code that depends on the Engine
+interface can work with either implementation.
+
+6.8 THE FIRST APPROACH AND ITS LIMITATION
+
+The supplied Main.java contains commented examples such as:
+
+    Engine car = new Car();
+    Media carMedia = new Car();
+
+The idea is that a Car object can be viewed through different interface
+references. For example:
+- Engine reference exposes Engine methods.
+- Media reference exposes Media methods.
+- Brake reference exposes brake().
+
+However, if one object combines engine and media responsibilities and
+both interfaces have start()/stop(), those calls may represent different
+things. A call through an Engine reference invokes the Car's engine
+implementation; a call through a Media reference invokes the same Car
+implementation because Car supplies one shared start()/stop() body.
+
+This is the design problem that leads to the improved NiceCar example:
+keep engine and media as separate component objects inside the car.
+
+6.9 NiceCar.java - COMPOSITION
+
+    public class NiceCar {
+        private Engine engine;
+        private Media player = new CDPlayer();
+
+        public NiceCar() {
+            engine = new PowerEngine();
+        }
+
+        public NiceCar(Engine engine) {
+            this.engine = engine;
+        }
+
+        public void start() {
+            engine.start();
+        }
+
+        public void stop() {
+            engine.stop();
+        }
+
+        public void startMusic() {
+            player.start();
+        }
+
+        public void stopMusic() {
+            player.stop();
+        }
+
+        public void upgradeEngine() {
+            this.engine = new ElecticEngine();
+        }
+    }
+
+ROLE OF NiceCar
+
+NiceCar does not implement Engine, Brake or Media. Instead, it HAS an
+Engine and HAS a Media player.
+
+This is composition: one object contains references to other objects
+that perform specialised jobs.
+
+IMPORTANT MEMBERS
+
+- private Engine engine:
+  A field whose declared type is the Engine interface. It can refer to
+  any object implementing Engine, such as PowerEngine or ElecticEngine.
+- private Media player = new CDPlayer():
+  The car owns a media component. The field is typed as Media, while the
+  initial concrete object is CDPlayer.
+- NiceCar():
+  The no-argument constructor chooses PowerEngine as the default engine.
+- NiceCar(Engine engine):
+  This constructor accepts an Engine implementation from outside. This
+  is constructor injection / dependency injection.
+- start():
+  Delegates to engine.start().
+- stop():
+  Delegates to engine.stop().
+- startMusic():
+  Delegates to player.start().
+- stopMusic():
+  Delegates to player.stop().
+- upgradeEngine():
+  Replaces the current engine reference with a new ElecticEngine object.
+
+WHY DOES NiceCar USE INTERFACE TYPES?
+
+The field is declared as Engine, not PowerEngine:
+
+    private Engine engine;
+
+This means NiceCar depends on the common Engine contract, not on one
+specific engine class. It can work with any compatible implementation.
+
+RUNTIME BEHAVIOUR
+
+If engine currently refers to PowerEngine, engine.start() executes
+PowerEngine.start().
+
+If engine is later changed to ElecticEngine, the same call
+engine.start() executes ElecticEngine.start().
+
+The method call in NiceCar does not need to change. Runtime
+polymorphism selects the implementation belonging to the actual object.
+
+6.10 TWO WAYS TO SUPPLY AN ENGINE
+
+Way 1: Use the default constructor.
+
+    NiceCar car = new NiceCar();
+
+The constructor creates a PowerEngine and stores it in engine.
+
+Way 2: Supply an implementation.
+
+    NiceCar car = new NiceCar(new ElecticEngine());
+
+The supplied engine is stored in the field. This is dependency injection:
+the dependency is provided from outside rather than created internally.
+
+6.11 UPGRADE THE ENGINE
+
+    public void upgradeEngine() {
+        this.engine = new ElecticEngine();
+    }
+
+This changes the component referenced by engine. The NiceCar object
+remains the same; only its engine reference is replaced.
+
+The same idea can be made more flexible by accepting the new engine as
+a method parameter:
+
+    public void upgradeEngine(Engine engine) {
+        this.engine = engine;
+    }
+
+Now the caller can choose which Engine implementation to install.
+
+6.12 Main.java - EXPECTED FLOW
+
+The supplied Main uses:
+
+    NiceCar car = new NiceCar();
+
+    car.start();
+    car.startMusic();
+    car.upgradeEngine();
+    car.start();
+
+Execution:
+1. NiceCar() creates a PowerEngine.
+2. car.start() delegates to PowerEngine.start().
+3. car.startMusic() delegates to CDPlayer.start().
+4. car.upgradeEngine() replaces the engine with ElecticEngine.
+5. The next car.start() delegates to ElecticEngine.start().
+
+The media player and engine are independent. Starting or stopping music
+does not start or stop the engine.
+
+WHY THIS DESIGN IS BETTER
+
+The car does not need to know the internal details of every engine or
+media player. It communicates through interfaces.
+
+Benefits:
+- Components can be changed independently.
+- A new Engine implementation can be added without rewriting NiceCar.
+- Engine and media operations do not get mixed together.
+- The class is easier to extend, test and maintain.
+- Composition and interface-based programming reduce tight coupling.
+
+Brake, Engine and Media are separate contracts, and Car is connected to
+the capabilities it needs.
+
+7. EXTENDING INTERFACES
+
+A class implements an interface using implements.
+An interface inherits another interface using extends.
+
+This distinction is important:
+
+    class C implements A { }
+    interface B extends A { }
+
+7.1 extendDemo - A.java
+
+    public interface A {
+        void fun();
+    }
+
+A declares one abstract method, fun(). Any concrete class that
+implements A must provide a public fun() implementation.
+
+7.2 extendDemo - B.java
+
+    public interface B extends A {
+        void greet();
+    }
+
+B extends A. Therefore B inherits A's contract and adds its own
+greet() method.
+
+B effectively requires:
+- fun() from A
+- greet() declared in B
+
+An interface can extend another interface. Unlike a class, an interface
+can also extend multiple interfaces:
+
+    interface C extends A, B { }
+
+7.3 extendDemo - Main.java
+
+    public class Main implements B {
+        public void fun() {
+        }
+
+        public void greet() {
+        }
+    }
+
+Main implements B. Since B extends A, Main must implement both:
+- fun()
+- greet()
+
+It is not enough to implement only the method declared directly inside
+B. The inherited abstract methods are part of B's contract too.
+
+INHERITANCE CHAIN
+
+    A
+    |
+    | B extends A
+    v
+    B
+    |
+    | Main implements B
+    v
+    Main
+
+Think of B as carrying the methods of A plus its own methods.
+
+7.4 SAME METHOD SIGNATURE FROM PARENT INTERFACES
+
+If two parent interfaces declare the same abstract method signature,
+one public implementation in the class can satisfy both contracts.
+
+If two interfaces declare conflicting default methods with the same
+signature, the class must resolve the conflict by overriding the method.
+This is explained in the default-method section below.
+
+
+8. DEFAULT AND STATIC INTERFACE METHODS
+
+8.1 DEFAULT METHODS
+
+A default method is an interface method that has a body and uses the
+default keyword.
+
+    interface A {
+        default void fun() {
+            System.out.println("I am in A");
+        }
+    }
+
+Unlike an abstract interface method, a default method already provides
+an implementation. A class implementing A can use this implementation
+without overriding fun().
+
+WHY WERE DEFAULT METHODS INTRODUCED?
+
+Suppose an interface is already implemented by many classes. If a new
+abstract method is added, every existing concrete implementing class
+would be forced to implement it. This can break existing code.
+
+Adding a default method with a body can provide a usable implementation
+to existing classes, so they do not all need to be changed.
+
+A class can still override a default method when it needs different
+behaviour.
+
+8.2 DEFAULT METHOD CONFLICT
+
+Suppose two unrelated interfaces provide a default method with the
+same signature:
+
+    interface A {
+        default void fun() {
+            System.out.println("A");
+        }
+    }
+
+    interface B {
+        default void fun() {
+            System.out.println("B");
+        }
+    }
+
+    class Main implements A, B {
+    }
+
+This is ambiguous. Java cannot automatically decide whether A.fun() or
+B.fun() should be used. The class must override fun() and choose:
+
+    class Main implements A, B {
+        @Override
+        public void fun() {
+            System.out.println("Main implementation");
+        }
+    }
+
+Or it can explicitly call one parent implementation:
+
+    class Main implements A, B {
+        @Override
+        public void fun() {
+            A.super.fun();
+        }
+    }
+
+A class's own overriding implementation takes priority over an
+interface default method.
+
+The same method-signature conflict is why Java's multiple-interface
+feature does not mean that every possible implementation conflict is
+automatically resolved.
+
+8.3 STATIC METHODS IN INTERFACES
+
+A static interface method must have a body.
+
+    interface A {
+        static void greeting() {
+            System.out.println("Hey I am static method");
+        }
+    }
+
+Call it using the interface name:
+
+    A.greeting();
+
+Important:
+- A static method belongs to the interface itself.
+- It is not inherited by implementing classes as an instance method.
+- Call it using the interface name.
+- It is not overridden by implementing classes.
+- A static interface method cannot be abstract because it must have a
+  body.
+
+8.4 extendDemo2 - A.java
+
+    public interface A {
+        static void greeting() {
+            System.out.println("Hey I am static method");
+        }
+
+        default void fun() {
+            System.out.println("I am in A");
+        }
+    }
+
+A contains two different kinds of implemented methods:
+- greeting() is static and is called as A.greeting().
+- fun() is a default instance method and is available to implementing
+  objects unless overridden.
+
+8.5 extendDemo2 - B.java
+
+    public interface B {
+        void greet();
+    }
+
+B declares one abstract method, greet(). A concrete class implementing
+B must implement greet().
+
+8.6 extendDemo2 - Main.java
+
+    public class Main implements A, B {
+        @Override
+        public void greet() {
+        }
+
+        public static void main(String[] args) {
+            Main obj = new Main();
+            A.greeting();
+        }
+    }
+
+Main implements both A and B:
+- greet() is required by B and is implemented.
+- fun() is inherited as a default method from A; Main does not have to
+  override it.
+- greeting() is static and is called directly using A.greeting().
+
+The supplied Main does not call obj.fun(), but it could call it because
+Main implements A and A provides the default instance method.
+
+8.7 ACCESS MODIFIER RULE WHEN OVERRIDING
+
+An overriding method cannot be less accessible than the method it
+overrides.
+
+Examples:
+- protected in parent -> protected or public in child.
+- package-private in parent -> package-private, protected or public,
+  subject to Java's package/access rules.
+- public in interface -> must remain public in the implementing class.
+
+Because interface abstract methods are public, this is invalid:
+
+    interface A {
+        void fun();
+    }
+
+    class Main implements A {
+        void fun() {
+        }
+    }
+
+The implementation is package-private, which is weaker than public.
+Write public void fun() instead.
+
+8.8 DEFAULT METHOD CONFLICT RULES
+
+Remember these practical rules:
+- If one class implementation exists, it takes priority over interface
+  default methods.
+- If two unrelated interfaces provide the same default method, the
+  implementing class must resolve the conflict by overriding it.
+- If one interface is more specific because it extends another, the
+  more specific interface's default method takes precedence, unless
+  another conflict requires an explicit override.
+- Abstract methods with identical signatures from multiple interfaces
+  can generally be satisfied by one implementation.
+
+9. NESTED INTERFACES
+
+A nested interface is an interface declared inside another class or
+interface.
+
+The lecture demonstrates an interface declared inside class A.
+
+9.1 nested - A.java
+
+    public class A {
+        public interface NestedInterface {
+            boolean isOdd(int num);
+        }
+    }
+
+ROLE
+
+A is an outer class. NestedInterface is declared inside A.
+
+NestedInterface declares a method isOdd(int num) that returns a boolean.
+It does not provide the implementation.
+
+A nested interface is a member type. It is implicitly static, so it
+does not require an object of outer class A to be created before the
+nested interface type can be referenced.
+
+Its fully qualified name in this example is:
+
+    A.NestedInterface
+
+9.2 nested - B.java
+
+    class B implements A.NestedInterface {
+        @Override
+        public boolean isOdd(int num) {
+            return (num & 1) == 1;
+        }
+    }
+
+ROLE
+
+B implements the nested interface declared inside A.
+
+The implements clause uses the full nested type name:
+
+    A.NestedInterface
+
+B must implement isOdd(int num), and the implementation is public
+because interface methods are public.
+
+UNDERSTANDING THE BITWISE CHECK
+
+    (num & 1) == 1
+
+The binary representation of an odd integer has its least significant
+bit equal to 1. An even integer has that bit equal to 0.
+
+Examples:
+- 5 in binary ends in 1. 5 & 1 is 1, so true.
+- 6 in binary ends in 0. 6 & 1 is 0, so false.
+- 7 in binary ends in 1. 7 & 1 is 1, so true.
+
+The method returns true for odd numbers and false for even numbers.
+
+9.3 nested - Main.java
+
+    public class Main {
+        public static void main(String[] args) {
+            B obj = new B();
+            System.out.println(obj.isOdd(6));
+        }
+    }
+
+Execution:
+1. Create a B object.
+2. Call obj.isOdd(6).
+3. B's implementation evaluates (6 & 1) == 1.
+4. The result is false.
+5. false is printed.
+
+9.4 NESTED VS TOP-LEVEL INTERFACE ACCESS
+
+The lecture points out that a nested interface can be declared public,
+protected or private (depending on its enclosing type and context).
+
+A top-level interface can be public or package-private (no modifier).
+A top-level interface cannot be declared private or protected.
+
+A nested interface is referenced through its enclosing type, for
+example A.NestedInterface.
+
+10. ABSTRACTION VS ENCAPSULATION
+
+ABSTRACTION
+
+Abstraction is an OOP feature that hides unnecessary implementation
+details and exposes essential information or behaviour.
+
+- Main concern: WHAT an object does.
+- It focuses on the externally visible behaviour or contract.
+- It is mainly a design-level concept: decide which operations should
+  be exposed and which details should remain hidden.
+- In Java, it is commonly implemented using abstract classes and
+  interfaces.
+- Abstract methods can define required behaviour without supplying the
+  implementation.
+- A user of the abstraction can work with the declared type without
+  knowing the exact internal implementation.
+
+Example:
+A caller uses Engine.start(). The caller knows that the engine can
+start, but does not need to know whether the actual object is a
+PowerEngine or ElecticEngine.
+
+ENCAPSULATION
+
+Encapsulation is an OOP feature that bundles data and the methods that
+operate on that data into a single unit, usually a class, and controls
+access to the internal state.
+
+- Main concern: HOW data and internal state are protected and managed.
+- It focuses on internal organisation and access control.
+- It is mainly an implementation-level concept.
+- In Java, access modifiers such as private, protected and public help
+  control visibility.
+- Getters and setters can provide controlled access to private fields.
+- Encapsulation prevents outside code from freely changing internal
+  data.
+
+Example:
+
+    class Student {
+        private int age;
+
+        public int getAge() {
+            return age;
+        }
+
+        public void setAge(int age) {
+            if (age >= 0) {
+                this.age = age;
+            }
+        }
+    }
+
+The field age is private. Other classes cannot directly write
+student.age. They use the public methods, and the setter can validate
+the value before changing the field.
+
+COMPARISON TABLE
+
+Aspect                 | Abstraction
+-----------------------|--------------------------------------------
+Meaning                | Hides unnecessary details; exposes essentials
+Main question          | What should the object do?
+Primary focus          | External behaviour / contract
+Design concern         | Design level
+Java mechanisms        | Abstract classes and interfaces
+Main purpose           | Reduce visible complexity
+Typical example        | Engine interface declares start(), stop()
+
+Aspect                 | Encapsulation
+-----------------------|--------------------------------------------
+Meaning                | Bundles data and methods; controls access
+Main question          | How is internal data protected?
+Primary focus          | Internal state and access
+Design concern         | Implementation level
+Java mechanisms        | Access modifiers, private fields, methods
+Main purpose           | Protect data and maintain valid state
+Typical example        | private age with getter and setter
+
+DIFFERENCES b/w Abstraction and Encapsulation:
+
+- Abstraction is the process of gaining/exposing
+  essential information, while encapsulation is the process of
+  containing data and methods in a unit.
+- Abstraction uses abstract classes and interfaces to hide code
+  complexity.
+- Encapsulation uses access modifiers and often getters/setters to
+  restrict direct access to data.
+- Encapsulation can help an object provide a clean abstraction to the
+  outside world. They are not competing concepts; they can be used
+  together.
+
+MEMORY LINE
+
+Abstraction = hide implementation complexity and expose WHAT is needed.
+Encapsulation = bundle state and behaviour, and control access to HOW
+the internal data is used.
+
+11. MUST-KNOW TRAPS & INTERVIEW/EXAM POINTS
+
+[ ] A class containing an abstract method must be declared abstract.
+
+[ ] An abstract class cannot be instantiated directly, but its reference
+    can point to a concrete child object.
+
+[ ] An abstract class CAN have a constructor. The child calls it using
+    super(...). An abstract constructor is not allowed.
+
+[ ] An abstract class can contain normal methods, static methods,
+    instance variables and final variables.
+
+[ ] abstract static methods are invalid: static methods are hidden, not
+    overridden.
+
+[ ] A concrete child must implement every inherited abstract method.
+    Otherwise, the child itself must be abstract.
+
+[ ] Use extends when a class inherits a class.
+
+[ ] Use implements when a class implements an interface.
+
+[ ] Use extends when one interface inherits another interface.
+
+[ ] A class can extend only one class, but it can implement multiple
+    interfaces.
+
+[ ] Interface fields are implicitly public static final. They are
+    constants, not per-object instance variables.
+
+[ ] Interface abstract methods are implicitly public. Their class
+    implementations must be public.
+
+[ ] A class implementing an interface must implement all abstract
+    methods from that interface and its parent interfaces, unless the
+    class is abstract.
+
+[ ] One implementation can satisfy identical abstract method
+    signatures inherited from multiple interfaces.
+
+[ ] A default interface method has a body. An implementing class may
+    use it or override it.
+
+[ ] Two unrelated interfaces with the same default method signature
+    create a conflict. The implementing class must override the method.
+
+[ ] A class's own implementation takes priority over an interface's
+    default method.
+
+[ ] A static interface method has a body and is called using the
+    interface name, such as A.greeting(). It is not an instance method
+    inherited by implementing classes.
+
+[ ] A nested interface is referenced with its enclosing type name:
+    A.NestedInterface.
+
+[ ] A nested interface is implicitly static; an outer-class object is
+    not needed to refer to its type.
+
+[ ] In Parent daughter = new Daughter(28), the reference type controls
+    compile-time member access, while the actual object determines the
+    overridden instance method executed at runtime.
+
+[ ] Static methods are not dynamically dispatched like overridden
+    instance methods.
+
+[ ] In NiceCar, Engine engine is an interface reference. It can point to
+    PowerEngine or ElecticEngine. The actual object's implementation is
+    selected at runtime.
+
+[ ] Composition means a class contains other objects as components.
+    NiceCar HAS an Engine and HAS a Media player.
+
+[ ] Dependency injection means a dependency can be supplied from
+    outside, as in NiceCar(Engine engine).
+
+[ ] Replacing this.engine changes the engine component; it does not
+    create a new NiceCar object.
+
+[ ] Engine.start() and Media.start() may have the same method name but
+    represent different responsibilities. Keep components separate
+    when their meanings differ.
+
+[ ] The supplied class name is ElecticEngine (spelling as in the file).
+    If renaming it to ElectricEngine, update the filename and every
+    reference consistently.
+
+[ ] Abstraction and encapsulation are different but complementary:
+    abstraction exposes essential behaviour; encapsulation protects
+    internal state and controls access.
